@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#fff;color:#111;padding:16px}
+h1{font-size:15px;font-weight:600;margin-bottom:6px}
+.subtitle{font-size:12px;color:#666;margin-bottom:14px;line-height:1.6;background:#f5f5f5;padding:10px 12px;border-radius:8px}
+.prog-row{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-bottom:4px}
+.prog-track{height:5px;background:#eee;border-radius:3px;margin-bottom:14px;overflow:hidden}
+.prog-fill{height:100%;background:#1D9E75;border-radius:3px;transition:width .3s}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:5px 12px;border-radius:20px;border:1px solid #ddd;font-size:12px;cursor:pointer;background:#fff;color:#555}
+.tab.active{background:#111;color:#fff;border-color:#111}
+.week-info{margin-bottom:10px}
+.week-title{font-size:14px;font-weight:600;margin-bottom:2px}
+.week-desc{font-size:12px;color:#666}
+.card{border:1px solid #e5e5e5;border-radius:10px;margin-bottom:8px;overflow:hidden;background:#fff}
+.card-header{display:flex;align-items:center;gap:8px;padding:11px 14px;cursor:pointer;user-select:none}
+.card-header:hover{background:#fafafa}
+.day-label{font-size:11px;color:#888;min-width:38px;font-weight:500}
+.day-title{font-size:13px;font-weight:500;flex:1}
+.skill-tag{font-size:10px;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.check-btn{width:20px;height:20px;border-radius:50%;border:1.5px solid #ccc;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;color:#fff}
+.check-btn.checked{background:#1D9E75;border-color:#1D9E75}
+.card-body{display:none;padding:0 14px 14px;border-top:1px solid #f0f0f0}
+.card.open .card-body{display:block}
+.section-label{font-size:10px;font-weight:600;color:#888;letter-spacing:.5px;margin:10px 0 4px;text-transform:uppercase}
+.goal-text{font-size:12px;color:#333;line-height:1.7}
+.case-box{background:#f8f8f8;border-radius:8px;padding:9px 11px}
+.case-title{font-size:12px;font-weight:500;margin-bottom:3px}
+.case-desc{font-size:11px;color:#555;line-height:1.6}
+.code-block{background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:10px 12px;font-family:monospace;font-size:11px;line-height:1.7;overflow-x:auto;white-space:pre}
+.tasks{list-style:none;margin-top:4px}
+.tasks li{font-size:12px;color:#444;padding:3px 0;display:flex;gap:6px;line-height:1.5}
+.tasks li::before{content:"→";color:#1D9E75;flex-shrink:0}
+.arrow{font-size:11px;color:#aaa;transition:transform .2s;flex-shrink:0}
+.card.open .arrow{transform:rotate(90deg)}
+</style>
+</head>
+<body>
+
+<h1>🗂 SQL 个人定制学习计划 · 30天</h1>
+<div class="subtitle">
+  已掌握：CREATE TABLE · INSERT · UPDATE · JOIN<br>
+  本计划从「写出有业务意义的查询」起步，每天都有真实场景案例输出，终点是4个GitHub作品集项目
+</div>
+
+<div class="prog-row"><span>学习进度</span><span id="prog-text">0 / 30 天完成</span></div>
+<div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0"></div></div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchWeek(0)">W1 查询基础</button>
+  <button class="tab" onclick="switchWeek(1)">W2 关联聚合</button>
+  <button class="tab" onclick="switchWeek(2)">W3 进阶分析</button>
+  <button class="tab" onclick="switchWeek(3)">W4 实战项目</button>
+</div>
+
+<div class="week-info">
+  <div class="week-title" id="w-title"></div>
+  <div class="week-desc" id="w-desc"></div>
+</div>
+
+<div id="cards"></div>
+
+<script>
+var data = [
+  {
+    title:"查询能力地基",
+    desc:"你已能建表、插数据、做JOIN，本周聚焦「问出好问题」——写出有业务意义的查询",
+    days:[
+      {
+        title:"SELECT 精准查询",skill:"SELECT / WHERE",sc:"#E1F5EE",st:"#0F6E56",
+        goal:"掌握选择特定列、别名AS、条件过滤的组合写法，输出一张干净的业务报表",
+        caseTitle:"业务场景：老板要看「本月所有消费超过500元的会员姓名和余额」",
+        caseDesc:"从 members 表查出需要的列，用 WHERE 过滤余额，用 AS 起业务友好的列名",
+        code:"SELECT \n  name AS 会员姓名,\n  balance AS 账户余额\nFROM members\nWHERE balance > 500\nORDER BY balance DESC;",
+        tasks:["在你的 members 表上运行上面这条SQL","修改金额阈值，分别查200元以上、1000元以上","加条件：同时过滤出注册时间在今年的会员"]
+      },
+      {
+        title:"WHERE 高级过滤",skill:"BETWEEN / LIKE / IN",sc:"#E1F5EE",st:"#0F6E56",
+        goal:"掌握范围查询、模糊匹配、多值过滤三种核心过滤方式",
+        caseTitle:"业务场景：运营要找出「姓王或姓李、余额100到800之间」的会员做精准活动",
+        caseDesc:"LIKE 做姓名模糊匹配，BETWEEN 做区间过滤，IN 同时匹配多个值",
+        code:"SELECT name, balance\nFROM members\nWHERE \n  (name LIKE '王%' OR name LIKE '李%')\n  AND balance BETWEEN 100 AND 800;",
+        tasks:["查找商品名包含「手机」的所有商品","用 IN 查询 id 为 1、3、5 的订单","组合练习：余额>300 且 姓名不含「六」的会员"]
+      },
+      {
+        title:"ORDER BY + LIMIT 排行榜",skill:"排序 / 分页",sc:"#E1F5EE",st:"#0F6E56",
+        goal:"生成任意维度的排行榜，掌握分页逻辑（大数据表必备）",
+        caseTitle:"业务场景：商品页展示「销量TOP5商品」，后台按页展示订单列表",
+        caseDesc:"ORDER BY 控制排序维度，LIMIT + OFFSET 实现翻页",
+        code:"-- 销量TOP5\nSELECT product_name, quantity\nFROM orders\nORDER BY quantity DESC\nLIMIT 5;\n\n-- 第2页（每页10条）\nSELECT * FROM orders\nORDER BY id\nLIMIT 10 OFFSET 10;",
+        tasks:["查余额最少的3个会员（找出风险用户）","查最新创建的5张订单","写一个「第3页」的分页查询"]
+      },
+      {
+        title:"聚合函数 COUNT/SUM/AVG",skill:"聚合统计",sc:"#C8EDE2",st:"#085041",
+        goal:"从「看明细」升级到「看汇总」，产出数据看板的核心指标",
+        caseTitle:"业务场景：日报需要——总订单数、总销售额、平均客单价",
+        caseDesc:"COUNT 统计行数，SUM 求总和，AVG 求平均，这三个是数据看板最常用的指标",
+        code:"SELECT \n  COUNT(*) AS 总订单数,\n  SUM(total_amount) AS 总销售额,\n  ROUND(AVG(total_amount), 2) AS 平均客单价,\n  MAX(total_amount) AS 最大单笔,\n  MIN(total_amount) AS 最小单笔\nFROM orders;",
+        tasks:["统计你的 members 表里共有多少会员","求所有会员的平均余额","统计余额大于0的会员数（COUNT + WHERE）"]
+      },
+      {
+        title:"GROUP BY 分组分析",skill:"GROUP BY",sc:"#C8EDE2",st:"#085041",
+        goal:"理解「分而治之」的分析思路，输出分组汇总报表",
+        caseTitle:"业务场景：按商品类别统计销售额，看哪个品类最赚钱",
+        caseDesc:"GROUP BY 先把数据按某列分组，再对每组分别做聚合——这是数据分析最核心的思维",
+        code:"SELECT \n  category AS 商品类别,\n  COUNT(*) AS 订单数,\n  SUM(amount) AS 类别销售额,\n  ROUND(AVG(amount),2) AS 均价\nFROM orders\nGROUP BY category\nORDER BY 类别销售额 DESC;",
+        tasks:["按会员id统计每人的订单总数","先给members表加一列city，然后按城市统计会员人数","按下单日期统计每天的销售额"]
+      },
+      {
+        title:"HAVING 过滤分组结果",skill:"HAVING",sc:"#C8EDE2",st:"#085041",
+        goal:"搞清楚 WHERE 和 HAVING 的本质区别，能精准过滤分析结果",
+        caseTitle:"业务场景：找出「消费总额超过1000元」的高价值会员，用于VIP邀请",
+        caseDesc:"WHERE 过滤原始行（GROUP BY之前），HAVING 过滤分组后的结果（GROUP BY之后）",
+        code:"SELECT \n  member_id,\n  COUNT(*) AS 订单数,\n  SUM(total_amount) AS 消费总额\nFROM orders\nGROUP BY member_id\nHAVING SUM(total_amount) > 1000\nORDER BY 消费总额 DESC;",
+        tasks:["找出下单超过2次的会员","找出平均客单价高于500的商品类别","同时用WHERE+HAVING：只看今年数据里消费>800的会员"]
+      },
+      {
+        title:"第一周项目：经营日报",skill:"综合输出 ⭐",sc:"#E1F5EE",st:"#0F6E56",
+        goal:"用本周所有技能，生成一份完整的「店铺经营日报」，不看笔记独立完成",
+        caseTitle:"输出目标：包含5个指标模块的经营分析报告",
+        caseDesc:"今日总览 → 品类排名 → 高价值会员TOP5 → 低余额预警会员 → 热销商品",
+        code:"-- 模块1: 今日总览\nSELECT COUNT(*) 总订单, SUM(total_amount) 总销售额\nFROM orders;\n\n-- 模块2: 品类销售排名\nSELECT category, SUM(amount) AS 销售额\nFROM orders\nGROUP BY category\nORDER BY 销售额 DESC;\n\n-- 模块3: VIP会员TOP5\nSELECT member_id, SUM(total_amount) AS 消费总额\nFROM orders\nGROUP BY member_id\nORDER BY 消费总额 DESC\nLIMIT 5;",
+        tasks:["完整运行5个模块SQL，截图保存结果","把结果复制到 Excel 或 Notion 格式化成报告","上传SQL文件到GitHub——这是你的第一个作品 🎉"]
+      }
+    ]
+  },
+  {
+    title:"多表关联深化",
+    desc:"你已经用过JOIN，本周系统掌握所有JOIN类型，结合聚合做出真正有价值的业务洞察",
+    days:[
+      {
+        title:"INNER JOIN 深化",skill:"INNER JOIN",sc:"#E6F1FB",st:"#185FA5",
+        goal:"彻底理解 JOIN 的匹配逻辑，避免笛卡尔积等常见错误",
+        caseTitle:"业务场景：查出每笔订单的「会员姓名 + 商品名称 + 消费金额」完整明细",
+        caseDesc:"三列数据分布在两张表，注意 ON 条件写错会导致结果爆炸（笛卡尔积）",
+        code:"SELECT \n  m.name AS 会员姓名,\n  o.product_name AS 商品,\n  o.total_amount AS 金额,\n  o.created_at AS 下单时间\nFROM orders o\nINNER JOIN members m ON o.member_id = m.id\nORDER BY o.created_at DESC;",
+        tasks:["运行SQL，确认每行结果都有对应的会员","故意删掉 ON 条件，看看结果有多少行（体会笛卡尔积）","给 JOIN 结果加 WHERE，只看某个会员的订单"]
+      },
+      {
+        title:"LEFT JOIN 找「缺失」数据",skill:"LEFT JOIN",sc:"#E6F1FB",st:"#185FA5",
+        goal:"用 LEFT JOIN + IS NULL 的组合技，找出「从未出现的记录」",
+        caseTitle:"业务场景：找出「注册了但从未下过单」的休眠会员，用于唤醒活动",
+        caseDesc:"LEFT JOIN 保留左表所有行，右表没匹配则显示NULL，加 IS NULL 就能筛出未消费用户",
+        code:"-- 找从未下单的会员\nSELECT \n  m.id,\n  m.name AS 会员姓名,\n  m.balance AS 余额\nFROM members m\nLEFT JOIN orders o ON m.id = o.member_id\nWHERE o.id IS NULL;",
+        tasks:["运行SQL，看看有多少休眠会员","对比 INNER JOIN 和 LEFT JOIN 的结果行数，理解差异","扩展：找出从未被购买过的商品（商品表+订单表）"]
+      },
+      {
+        title:"三表 JOIN 全链路查询",skill:"多表关联",sc:"#E6F1FB",st:"#185FA5",
+        goal:"关联三张表，能查出完整业务链路的数据",
+        caseTitle:"业务场景：「哪个会员，在哪个城市，买了哪类商品，花了多少钱」",
+        caseDesc:"订单表是中间桥梁，分别连接会员表和商品表，理解数据流向是关键",
+        code:"SELECT \n  m.name AS 会员,\n  m.city AS 城市,\n  p.category AS 商品类别,\n  o.total_amount AS 金额\nFROM orders o\nJOIN members m ON o.member_id = m.id\nJOIN products p ON o.product_id = p.id\nORDER BY o.total_amount DESC;",
+        tasks:["先建一张 products 表并插入几条数据","运行三表JOIN，确认结果正确","加 GROUP BY m.city，统计各城市销售额"]
+      },
+      {
+        title:"JOIN + GROUP BY 组合拳",skill:"关联聚合",sc:"#B5D4F4",st:"#0C447C",
+        goal:"把多表关联和分组聚合结合，产出最常见的业务分析报表",
+        caseTitle:"业务场景：每个会员的「下单次数、消费总额、最近一次购买时间」",
+        caseDesc:"JOIN 拿到会员姓名，GROUP BY member_id 分组，聚合函数统计各项指标",
+        code:"SELECT \n  m.name AS 会员姓名,\n  COUNT(o.id) AS 下单次数,\n  SUM(o.total_amount) AS 消费总额,\n  MAX(o.created_at) AS 最近购买时间\nFROM members m\nLEFT JOIN orders o ON m.id = o.member_id\nGROUP BY m.id, m.name\nORDER BY 消费总额 DESC;",
+        tasks:["运行SQL，查看每个会员的完整消费档案","加 HAVING：只显示消费总额>0的活跃会员","改为按商品类别统计：各类别的购买人数和总销售额"]
+      },
+      {
+        title:"子查询：查询中的查询",skill:"子查询",sc:"#B5D4F4",st:"#0C447C",
+        goal:"理解子查询的两种主要用法：WHERE子查询 和 FROM子查询",
+        caseTitle:"业务场景：找出「消费总额高于所有会员平均消费」的高价值用户",
+        caseDesc:"先用子查询算出平均值，再用主查询过滤出高于平均的用户",
+        code:"-- WHERE 子查询\nSELECT name, balance\nFROM members\nWHERE balance > (\n  SELECT AVG(balance) FROM members\n);\n\n-- FROM 子查询（把聚合结果当新表用）\nSELECT * FROM (\n  SELECT member_id, SUM(total_amount) AS 总消费\n  FROM orders\n  GROUP BY member_id\n) AS stats\nWHERE 总消费 > 500;",
+        tasks:["找出余额高于平均余额的会员","找出金额最高那笔订单的详细信息（子查询找MAX）","把 FROM 子查询改写成 JOIN 版本，对比哪个更易读"]
+      },
+      {
+        title:"CASE WHEN 数据打标签",skill:"条件判断",sc:"#B5D4F4",st:"#0C447C",
+        goal:"在查询结果中动态生成分类标签，把数字转化为业务语言",
+        caseTitle:"业务场景：给会员打「高/中/低价值」标签，用于差异化运营",
+        caseDesc:"CASE WHEN 相当于 SQL 里的 IF-ELSE，把数值范围映射成文字标签",
+        code:"SELECT \n  name AS 会员,\n  balance AS 余额,\n  CASE \n    WHEN balance >= 800 THEN '高价值'\n    WHEN balance >= 300 THEN '中价值'\n    ELSE '待激活'\n  END AS 价值等级\nFROM members\nORDER BY balance DESC;",
+        tasks:["运行SQL，给你的会员表打上标签","在此基础上 GROUP BY 价值等级，统计各层级人数","修改阈值，试试不同的分层方案"]
+      },
+      {
+        title:"第二周项目：用户画像报告",skill:"综合输出 ⭐",sc:"#E6F1FB",st:"#185FA5",
+        goal:"输出一份完整的用户画像分析，覆盖活跃度、消费力、分层三个维度",
+        caseTitle:"交付物：用户分层统计 + 休眠用户名单 + 高价值用户TOP榜",
+        caseDesc:"综合使用 LEFT JOIN、GROUP BY、CASE WHEN、子查询，生成可发给运营团队的分析",
+        code:"-- 用户分层统计\nSELECT \n  CASE \n    WHEN total > 1000 THEN 'VIP'\n    WHEN total > 300  THEN '活跃'\n    WHEN total > 0    THEN '普通'\n    ELSE '休眠'\n  END AS 用户层级,\n  COUNT(*) AS 人数\nFROM (\n  SELECT m.id,\n    COALESCE(SUM(o.total_amount), 0) AS total\n  FROM members m\n  LEFT JOIN orders o ON m.id = o.member_id\n  GROUP BY m.id\n) t\nGROUP BY 用户层级;",
+        tasks:["完整输出用户分层人数统计","单独列出休眠用户名单（姓名+注册时间+余额）","找出VIP用户最常购买的商品类别","把3个SQL结果整理成一页分析文档 🎉"]
+      }
+    ]
+  },
+  {
+    title:"进阶分析技巧",
+    desc:"从「能查数据」到「会分析数据」，掌握窗口函数、CTE等专业数据分析工具",
+    days:[
+      {
+        title:"CTE：让复杂查询变可读",skill:"WITH 语句",sc:"#FAEEDA",st:"#854F0B",
+        goal:"用 WITH 把复杂查询拆成清晰步骤，写出可维护的专业SQL",
+        caseTitle:"业务场景：计算每个会员的消费占比（个人/全店总额）",
+        caseDesc:"CTE 像临时表，先算好中间结果，主查询直接引用，逻辑层次清晰",
+        code:"WITH \n  total_sales AS (\n    SELECT SUM(total_amount) AS 全店总额\n    FROM orders\n  ),\n  member_sales AS (\n    SELECT member_id,\n      SUM(total_amount) AS 个人总额\n    FROM orders\n    GROUP BY member_id\n  )\nSELECT \n  m.name,\n  ms.个人总额,\n  ROUND(ms.个人总额 / ts.全店总额 * 100, 2) AS 消费占比\nFROM member_sales ms\nJOIN members m ON ms.member_id = m.id\nCROSS JOIN total_sales ts\nORDER BY ms.个人总额 DESC;",
+        tasks:["运行SQL，查看每人消费占比","用CTE重写上周某个复杂子查询，对比可读性","定义一个CTE找出活跃用户，再用主查询查他们详情"]
+      },
+      {
+        title:"窗口函数 RANK / ROW_NUMBER",skill:"窗口函数",sc:"#FAEEDA",st:"#854F0B",
+        goal:"生成分组排名，这是数据分析岗面试必考的核心技能",
+        caseTitle:"业务场景：找出「每个商品类别中，销售额最高的TOP1商品」",
+        caseDesc:"窗口函数在每行计算，不像 GROUP BY 那样折叠行——可以同时保留明细和排名",
+        code:"SELECT * FROM (\n  SELECT \n    category,\n    product_name,\n    SUM(amount) AS 销售额,\n    RANK() OVER (\n      PARTITION BY category \n      ORDER BY SUM(amount) DESC\n    ) AS 类别内排名\n  FROM orders\n  GROUP BY category, product_name\n) ranked\nWHERE 类别内排名 = 1;",
+        tasks:["运行SQL，找出每个类别的销冠商品","改成 ROW_NUMBER()，对比并列名次的处理差异","找出每个会员消费金额最大的那笔订单"]
+      },
+      {
+        title:"LAG / LEAD 环比分析",skill:"LAG / LEAD",sc:"#FAEEDA",st:"#854F0B",
+        goal:"获取「上一行」的数据，计算日/月环比增长率",
+        caseTitle:"业务场景：计算每天销售额相比「前一天」的增减情况",
+        caseDesc:"LAG(列,1) 获取上一行的值，当前行减去它得增量，除以它得增长率",
+        code:"WITH daily AS (\n  SELECT \n    DATE(created_at) AS 日期,\n    SUM(total_amount) AS 当日销售额\n  FROM orders\n  GROUP BY DATE(created_at)\n)\nSELECT \n  日期,\n  当日销售额,\n  LAG(当日销售额,1) OVER (ORDER BY 日期) AS 前日销售额,\n  ROUND(\n    (当日销售额 - LAG(当日销售额,1) OVER(ORDER BY 日期))\n    / LAG(当日销售额,1) OVER(ORDER BY 日期) * 100\n  , 2) AS 日环比\nFROM daily;",
+        tasks:["先插入至少5天的订单数据","运行SQL，查看每天的销售额环比","修改为周环比：LAG(x, 7)"]
+      },
+      {
+        title:"SUM OVER 累计统计",skill:"滚动计算",sc:"#FAC775",st:"#633806",
+        goal:"计算累计总额、滚动平均，做趋势分析必备",
+        caseTitle:"业务场景：查看店铺销售额的「累计增长曲线」",
+        caseDesc:"SUM() OVER (ORDER BY 日期) 会在每行累加前面所有行，形成累计值",
+        code:"WITH daily AS (\n  SELECT DATE(created_at) AS 日期,\n    SUM(total_amount) AS 当日额\n  FROM orders\n  GROUP BY DATE(created_at)\n)\nSELECT \n  日期,\n  当日额 AS 当日销售额,\n  SUM(当日额) OVER (ORDER BY 日期) AS 累计销售额,\n  ROUND(\n    AVG(当日额) OVER (\n      ORDER BY 日期\n      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n    ), 2) AS 3日滚动均值\nFROM daily;",
+        tasks:["运行SQL，感受累计值和滚动均值的意义","修改为7日滚动均值（ROWS BETWEEN 6 PRECEDING AND CURRENT ROW）","把结果导出到Excel，用折线图可视化趋势"]
+      },
+      {
+        title:"日期函数：时间维度分析",skill:"日期处理",sc:"#FAC775",st:"#633806",
+        goal:"掌握时间维度的切割与计算，大部分业务分析都离不开时间维度",
+        caseTitle:"业务场景：统计「每月新注册会员数」和「注册超30天未消费的用户」",
+        caseDesc:"DATE_FORMAT 提取时间维度，DATEDIFF 计算天数间隔，CURDATE 获取今天",
+        code:"-- 每月新注册会员数\nSELECT \n  DATE_FORMAT(created_at, '%Y-%m') AS 月份,\n  COUNT(*) AS 新注册人数\nFROM members\nGROUP BY DATE_FORMAT(created_at, '%Y-%m')\nORDER BY 月份;\n\n-- 注册超30天仍未消费的用户\nSELECT m.name, m.created_at,\n  DATEDIFF(CURDATE(), m.created_at) AS 注册天数\nFROM members m\nLEFT JOIN orders o ON m.id = o.member_id\nWHERE o.id IS NULL\n  AND DATEDIFF(CURDATE(), m.created_at) > 30;",
+        tasks:["统计每天的新注册会员数","找出本周内注册的所有新会员","计算每笔订单从下单到现在过了多少天"]
+      },
+      {
+        title:"NULL处理与数据清洗",skill:"COALESCE / IFNULL",sc:"#FAC775",st:"#633806",
+        goal:"处理真实数据里的缺失值，避免NULL引发的统计错误",
+        caseTitle:"业务场景：会员表部分字段为空，导致报表出现NULL，需要清洗",
+        caseDesc:"COALESCE 返回第一个非NULL值，IFNULL 是简化版，两个都很常用",
+        code:"SELECT \n  name AS 会员名,\n  COALESCE(phone, '未填写') AS 手机号,\n  COALESCE(city, '未知') AS 城市,\n  IFNULL(balance, 0) AS 余额\nFROM members;\n\n-- 统计字段完整率\nSELECT \n  COUNT(*) AS 总人数,\n  COUNT(phone) AS 填写手机号人数,\n  COUNT(*) - COUNT(phone) AS 缺失手机号人数\nFROM members;",
+        tasks:["给 members 表加一个 phone 列，部分行填值部分留NULL","运行清洗SQL，感受COALESCE的效果","统计各字段的完整率（有值的行数 / 总行数）"]
+      },
+      {
+        title:"第三周项目：销售趋势报告",skill:"综合输出 ⭐",sc:"#FAEEDA",st:"#854F0B",
+        goal:"输出一份包含时间趋势、排名、环比的完整销售分析报告",
+        caseTitle:"交付物：月度趋势 + 品类排名TOP3 + 日环比 + 结论",
+        caseDesc:"综合CTE、窗口函数、日期函数，生成一份可以直接向管理层汇报的分析",
+        code:"WITH monthly AS (\n  SELECT DATE_FORMAT(created_at,'%Y-%m') AS 月,\n    SUM(total_amount) AS 月销售额\n  FROM orders\n  GROUP BY 月\n),\nranked_cat AS (\n  SELECT category,\n    SUM(amount) AS 销售额,\n    RANK() OVER (ORDER BY SUM(amount) DESC) AS 排名\n  FROM orders\n  GROUP BY category\n)\nSELECT * FROM monthly;\nSELECT * FROM ranked_cat WHERE 排名 <= 3;",
+        tasks:["完整输出月度趋势SQL并记录结果","品类TOP3排名查询","计算最近7天的日环比变化","把3个结果整理成文档，每个写1-2句业务结论 🎉"]
+      }
+    ]
+  },
+  {
+    title:"完整项目实战",
+    desc:"一切技能服务于实际场景，本周用真实数据完成一个端到端的数据分析项目",
+    days:[
+      {
+        title:"RFM 用户价值模型",skill:"经典分析模型",sc:"#EEEDFE",st:"#534AB7",
+        goal:"用SQL实现电商最经典的用户分层模型，数据分析岗位必会",
+        caseTitle:"RFM = Recency（最近购买）+ Frequency（频率）+ Monetary（消费金额）",
+        caseDesc:"先用SQL计算每个用户的R/F/M值，再用CASE WHEN打分分层，输出用户价值矩阵",
+        code:"WITH rfm AS (\n  SELECT \n    member_id,\n    DATEDIFF(CURDATE(), MAX(created_at)) AS R值,\n    COUNT(*) AS F值,\n    SUM(total_amount) AS M值\n  FROM orders\n  GROUP BY member_id\n)\nSELECT \n  member_id, R值, F值, M值,\n  CASE \n    WHEN R值<=30 AND F值>=3 AND M值>=500 THEN '高价值用户'\n    WHEN R值<=30 AND F值>=2 THEN '潜力用户'\n    WHEN R值>90 THEN '流失风险'\n    ELSE '一般用户'\n  END AS 用户层级\nFROM rfm;",
+        tasks:["运行RFM查询，查看各层级分布","统计每个层级的人数占比","找出「流失风险」用户的姓名（JOIN members表）"]
+      },
+      {
+        title:"漏斗分析：转化率",skill:"漏斗模型",sc:"#EEEDFE",st:"#534AB7",
+        goal:"分析用户从注册到消费的转化漏斗，找出流失最严重的环节",
+        caseTitle:"业务场景：注册 → 首次下单 → 复购 → 高价值客户",
+        caseDesc:"每个环节统计人数，计算逐级转化率，找出最需要优化的节点",
+        code:"SELECT '注册用户' AS 阶段,\n  COUNT(*) AS 人数\nFROM members\nUNION ALL\nSELECT '有订单用户',\n  COUNT(DISTINCT member_id)\nFROM orders\nUNION ALL\nSELECT '复购用户（≥2单）',\n  COUNT(*) FROM (\n    SELECT member_id\n    FROM orders\n    GROUP BY member_id\n    HAVING COUNT(*) >= 2\n  ) t\nUNION ALL\nSELECT '高价值用户（消费>500）',\n  COUNT(*) FROM (\n    SELECT member_id\n    FROM orders\n    GROUP BY member_id\n    HAVING SUM(total_amount) > 500\n  ) t;",
+        tasks:["运行漏斗SQL，手动计算各环节转化率","找出最大的流失环节","思考：从数据里能找到流失原因的线索吗？"]
+      },
+      {
+        title:"留存率分析",skill:"留存模型",sc:"#EEEDFE",st:"#534AB7",
+        goal:"计算用户次月留存率，所有To C产品最关键的健康指标",
+        caseTitle:"业务场景：1月注册的会员，2月还有多少人继续下单",
+        caseDesc:"用注册月分组，LEFT JOIN看次月是否有订单，留存率=次月下单人数/注册人数",
+        code:"WITH cohort AS (\n  SELECT id AS member_id,\n    DATE_FORMAT(created_at,'%Y-%m') AS 注册月\n  FROM members\n),\nnext_month_orders AS (\n  SELECT DISTINCT member_id,\n    DATE_FORMAT(created_at,'%Y-%m') AS 下单月\n  FROM orders\n)\nSELECT \n  c.注册月,\n  COUNT(DISTINCT c.member_id) AS 注册人数,\n  COUNT(DISTINCT n.member_id) AS 次月下单人数,\n  ROUND(\n    COUNT(DISTINCT n.member_id)\n    / COUNT(DISTINCT c.member_id) * 100\n  , 1) AS 次月留存率\nFROM cohort c\nLEFT JOIN next_month_orders n\n  ON c.member_id = n.member_id\n  AND DATE_ADD(c.注册月, INTERVAL 1 MONTH) = n.下单月\nGROUP BY c.注册月;",
+        tasks:["插入至少2个月的测试数据","运行留存率SQL，观察结果","思考：留存率低说明什么问题？应该采取什么运营动作？"]
+      },
+      {
+        title:"索引与查询优化",skill:"EXPLAIN / INDEX",sc:"#CCC8F0",st:"#26215C",
+        goal:"理解大表查询为什么会慢，学会用EXPLAIN分析并添加索引优化",
+        caseTitle:"业务场景：数据量增大后报表查询变慢，需要定位瓶颈并优化",
+        caseDesc:"EXPLAIN 显示SQL执行计划，type=ALL代表全表扫描，加索引后变为 range 或 ref",
+        code:"-- 查看执行计划（加索引前）\nEXPLAIN SELECT * FROM orders\nWHERE member_id = 3\nAND created_at > '2024-01-01';\n\n-- 添加复合索引\nCREATE INDEX idx_member_date \n  ON orders(member_id, created_at);\n\n-- 再次查看，对比 type 字段变化\nEXPLAIN SELECT * FROM orders\nWHERE member_id = 3\nAND created_at > '2024-01-01';",
+        tasks:["对orders表运行EXPLAIN，记录 type 字段的值","创建索引后再次EXPLAIN，观察变化","思考：哪些列适合建索引？（频繁出现在WHERE/JOIN的列）"]
+      },
+      {
+        title:"视图 VIEW：封装常用查询",skill:"CREATE VIEW",sc:"#CCC8F0",st:"#26215C",
+        goal:"把常用复杂查询封装成视图，像用简单表一样复用它",
+        caseTitle:"业务场景：「用户消费档案」每天都要查，做成视图后直接 SELECT 即可",
+        caseDesc:"视图是存储的SELECT查询，不占额外存储空间，对调用者来说就像一张普通表",
+        code:"-- 创建视图\nCREATE VIEW v_member_profile AS\nSELECT \n  m.id, m.name, m.city,\n  COUNT(o.id) AS 订单数,\n  COALESCE(SUM(o.total_amount), 0) AS 消费总额,\n  MAX(o.created_at) AS 最近购买时间\nFROM members m\nLEFT JOIN orders o ON m.id = o.member_id\nGROUP BY m.id, m.name, m.city;\n\n-- 像表一样使用视图\nSELECT * FROM v_member_profile\nWHERE 消费总额 > 500\nORDER BY 消费总额 DESC;",
+        tasks:["创建 v_member_profile 视图","对视图做二次查询（加WHERE、ORDER BY）","再创建一个「商品销售概览」视图"]
+      },
+      {
+        title:"结业项目规划",skill:"项目设计",sc:"#CCC8F0",st:"#26215C",
+        goal:"规划结业项目，明确分析思路、搭好数据库结构、写出分析提纲",
+        caseTitle:"三个选题任选其一：电商经营分析 / 会员运营报告 / Kaggle公开数据集",
+        caseDesc:"好的数据分析项目 = 清晰的业务问题 + 合理的数据结构 + 有洞察的结论",
+        code:"-- 结业项目必须包含：\n-- ✅ 自建数据库（3张以上关联表）\n-- ✅ 至少8条有业务意义的查询\n-- ✅ 涵盖 JOIN + 聚合 + 窗口函数 + CTE\n-- ✅ 每条查询附上1-2句业务结论\n-- ✅ SQL文件上传GitHub + README说明\n\n-- 今天任务：建好表，插入至少50行数据\nINSERT INTO orders \n  (member_id, product_id, total_amount, created_at)\nVALUES\n  (1, 2, 299.00, '2024-01-15'),\n  (2, 1, 599.00, '2024-01-16'),\n  -- ... 继续插入更多数据",
+        tasks:["确定选题，画出ER图（3张表的关系）","建好所有表，插入至少50行测试数据","写出分析提纲：要回答哪8个业务问题？"]
+      },
+      {
+        title:"结业项目：完成与发布",skill:"作品集 🎓",sc:"#EEEDFE",st:"#534AB7",
+        goal:"完成端到端项目，整理成GitHub作品集——这是简历上第一个SQL项目",
+        caseTitle:"最终交付物：GitHub仓库 + README分析报告 + SQL文件集",
+        caseDesc:"好的作品集不只是代码，要有业务背景说明、分析思路、每条查询的业务结论",
+        code:"-- GitHub README 推荐结构：\n--\n-- ## 项目背景\n-- 模拟一家线上零售店，分析XXX问题\n--\n-- ## 数据库设计\n-- 3张表：members / orders / products\n-- （附上建表SQL和ER图）\n--\n-- ## 分析模块\n-- 1. 销售总览（SQL + 结论）\n-- 2. 用户RFM分层（SQL + 结论）\n-- 3. 留存率分析（SQL + 结论）\n-- 4. 品类销售排名（SQL + 结论）\n-- ...\n--\n-- ## 主要发现\n-- - 发现1：...\n-- - 发现2：...",
+        tasks:["完成全部8条分析SQL，每条附上业务结论","在GitHub创建仓库，上传.sql文件","写好README：项目背景+分析思路+主要发现","截图保存查询结果，放入README——大功告成！🎉"]
+      }
+    ]
+  }
+];
+
+var curWeek = 0;
+var openCard = null;
+var done = {};
+
+function switchWeek(idx) {
+  curWeek = idx;
+  openCard = null;
+  document.querySelectorAll('.tab').forEach(function(t,i){ t.classList.toggle('active', i===idx); });
+  renderWeek();
+}
+
+function toggleCard(id) {
+  openCard = openCard === id ? null : id;
+  renderWeek();
+}
+
+function toggleDone(e, id) {
+  e.stopPropagation();
+  done[id] = !done[id];
+  updateProg();
+  renderWeek();
+}
+
+function updateProg() {
+  var count = Object.values(done).filter(Boolean).length;
+  document.getElementById('prog-text').textContent = count + ' / 30 天完成';
+  document.getElementById('prog-fill').style.width = (count/30*100).toFixed(1) + '%';
+}
+
+function renderWeek() {
+  var w = data[curWeek];
+  document.getElementById('w-title').textContent = w.title;
+  document.getElementById('w-desc').textContent = w.desc;
+
+  var html = '';
+  w.days.forEach(function(d, i) {
+    var dayNum = curWeek * 7 + i + 1;
+    var id = 'day' + dayNum;
+    var isDone = !!done[id];
+    var isOpen = openCard === id;
+    var tasksHtml = d.tasks.map(function(t){ return '<li>' + t + '</li>'; }).join('');
+    var codeEsc = d.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    html += '<div class="card' + (isOpen?' open':'') + '" id="' + id + '">';
+    html += '<div class="card-header" onclick="toggleCard(\'' + id + '\')">';
+    html += '<span class="day-label">Day ' + dayNum + '</span>';
+    html += '<span class="day-title">' + d.title + '</span>';
+    html += '<span class="skill-tag" style="background:' + d.sc + ';color:' + d.st + '">' + d.skill + '</span>';
+    html += '<span class="arrow">▶</span>';
+    html += '<div class="check-btn' + (isDone?' checked':'') + '" onclick="toggleDone(event,\'' + id + '\')">' + (isDone?'✓':'') + '</div>';
+    html += '</div>';
+
+    html += '<div class="card-body">';
+    html += '<div class="section-label">今日目标</div>';
+    html += '<div class="goal-text">' + d.goal + '</div>';
+    html += '<div class="section-label">业务场景</div>';
+    html += '<div class="case-box"><div class="case-title">' + d.caseTitle + '</div><div class="case-desc">' + d.caseDesc + '</div></div>';
+    html += '<div class="section-label">参考 SQL</div>';
+    html += '<div class="code-block">' + codeEsc + '</div>';
+    html += '<div class="section-label">今日任务</div>';
+    html += '<ul class="tasks">' + tasksHtml + '</ul>';
+    html += '</div></div>';
+  });
+
+  document.getElementById('cards').innerHTML = html;
+}
+
+renderWeek();
+</script>
+</body>
+</html>
